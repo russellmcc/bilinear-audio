@@ -66,22 +66,22 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./_site
-      - run: NOTARYTOOL_KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db bun run package p61 --dist
+      - run: NOTARYTOOL_KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db bun run package p61 --dist --plugin-version "$GITHUB_REF_NAME"
         env:
           DEVELOPER_ID_APPLICATION: ${{ secrets.DEVELOPER_ID_APPLICATION }}
           DEVELOPER_ID_INSTALLER: ${{ secrets.DEVELOPER_INSTALLER_ID }}
           NOTARYTOOL_CREDENTIALS_KEYCHAIN_ITEM: ${{ secrets.NOTARYTOOL_CREDENTIALS_KEYCHAIN_ITEM }}
-      - run: NOTARYTOOL_KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db bun run package rchorus --dist
+      - run: NOTARYTOOL_KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db bun run package rchorus --dist --plugin-version "$GITHUB_REF_NAME"
         env:
           DEVELOPER_ID_APPLICATION: ${{ secrets.DEVELOPER_ID_APPLICATION }}
           DEVELOPER_ID_INSTALLER: ${{ secrets.DEVELOPER_INSTALLER_ID }}
           NOTARYTOOL_CREDENTIALS_KEYCHAIN_ITEM: ${{ secrets.NOTARYTOOL_CREDENTIALS_KEYCHAIN_ITEM }}
-      - run: NOTARYTOOL_KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db bun run package reverb --dist
+      - run: NOTARYTOOL_KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db bun run package reverb --dist --plugin-version "$GITHUB_REF_NAME"
         env:
           DEVELOPER_ID_APPLICATION: ${{ secrets.DEVELOPER_ID_APPLICATION }}
           DEVELOPER_ID_INSTALLER: ${{ secrets.DEVELOPER_INSTALLER_ID }}
           NOTARYTOOL_CREDENTIALS_KEYCHAIN_ITEM: ${{ secrets.NOTARYTOOL_CREDENTIALS_KEYCHAIN_ITEM }}
-      - run: NOTARYTOOL_KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db bun run package jx_alpha --dist
+      - run: NOTARYTOOL_KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db bun run package jx_alpha --dist --plugin-version "$GITHUB_REF_NAME"
         env:
           DEVELOPER_ID_APPLICATION: ${{ secrets.DEVELOPER_ID_APPLICATION }}
           DEVELOPER_ID_INSTALLER: ${{ secrets.DEVELOPER_INSTALLER_ID }}
@@ -118,10 +118,10 @@ jobs:
           lfs: "true"
       - uses: ./.github/actions/bootstrap
       - run: bun run ci
-      - run: bun run package p61 --dist
-      - run: bun run package rchorus --dist
-      - run: bun run package reverb --dist
-      - run: bun run package jx_alpha --dist
+      - run: bun run package p61 --dist --plugin-version "$env:GITHUB_REF_NAME"
+      - run: bun run package rchorus --dist --plugin-version "$env:GITHUB_REF_NAME"
+      - run: bun run package reverb --dist --plugin-version "$env:GITHUB_REF_NAME"
+      - run: bun run package jx_alpha --dist --plugin-version "$env:GITHUB_REF_NAME"
       - name: Release
         uses: softprops/action-gh-release@a06a81a03ee405af7f2048a818ed3f03bbf83c7b # v2.5.0
         with:
