@@ -29,6 +29,9 @@ conformal_vst_wrapper::wrap_factory!(
         vendor: "Bilinear Audio",
         url: "http://github.com/russellmcc/bilinear-audio",
         email: "test@example.com",
-        version: "1.0.0",
+        version: match option_env!("CONFORMAL_PLUGIN_VERSION") {
+            Some(version) => version,
+            None => "0.0.0",
+        },
     }
 );

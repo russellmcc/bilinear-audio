@@ -60,28 +60,33 @@ jobs:
           xcrun notarytool store-credentials "$NOTARYTOOL_CREDENTIALS_KEYCHAIN_ITEM" --apple-id "$NOTARYTOOL_APPLE_ID" --team-id "$NOTARYTOOL_DEVELOPER_TEAM_ID" --password "$NOTARYTOOL_PASSWORD" --keychain "$KEYCHAIN_PATH"
       - uses: ./.github/actions/bootstrap
       - run: bun run ci
+      - name: Extract plug-in version from release tag
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          echo "PLUGIN_VERSION=${version%%[-+]*}" >> "$GITHUB_ENV"
       - name: Build docs for release
         run: bun web/docs/src/build.ts
       - name: Upload pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./_site
-      - run: NOTARYTOOL_KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db bun run package p61 --dist
+      - run: NOTARYTOOL_KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db bun run package p61 --dist --plugin-version "$PLUGIN_VERSION"
         env:
           DEVELOPER_ID_APPLICATION: ${{ secrets.DEVELOPER_ID_APPLICATION }}
           DEVELOPER_ID_INSTALLER: ${{ secrets.DEVELOPER_INSTALLER_ID }}
           NOTARYTOOL_CREDENTIALS_KEYCHAIN_ITEM: ${{ secrets.NOTARYTOOL_CREDENTIALS_KEYCHAIN_ITEM }}
-      - run: NOTARYTOOL_KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db bun run package rchorus --dist
+      - run: NOTARYTOOL_KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db bun run package rchorus --dist --plugin-version "$PLUGIN_VERSION"
         env:
           DEVELOPER_ID_APPLICATION: ${{ secrets.DEVELOPER_ID_APPLICATION }}
           DEVELOPER_ID_INSTALLER: ${{ secrets.DEVELOPER_INSTALLER_ID }}
           NOTARYTOOL_CREDENTIALS_KEYCHAIN_ITEM: ${{ secrets.NOTARYTOOL_CREDENTIALS_KEYCHAIN_ITEM }}
-      - run: NOTARYTOOL_KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db bun run package reverb --dist
+      - run: NOTARYTOOL_KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db bun run package reverb --dist --plugin-version "$PLUGIN_VERSION"
         env:
           DEVELOPER_ID_APPLICATION: ${{ secrets.DEVELOPER_ID_APPLICATION }}
           DEVELOPER_ID_INSTALLER: ${{ secrets.DEVELOPER_INSTALLER_ID }}
           NOTARYTOOL_CREDENTIALS_KEYCHAIN_ITEM: ${{ secrets.NOTARYTOOL_CREDENTIALS_KEYCHAIN_ITEM }}
-      - run: NOTARYTOOL_KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db bun run package jx_alpha --dist
+      - run: NOTARYTOOL_KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db bun run package jx_alpha --dist --plugin-version "$PLUGIN_VERSION"
         env:
           DEVELOPER_ID_APPLICATION: ${{ secrets.DEVELOPER_ID_APPLICATION }}
           DEVELOPER_ID_INSTALLER: ${{ secrets.DEVELOPER_INSTALLER_ID }}
@@ -118,10 +123,15 @@ jobs:
           lfs: "true"
       - uses: ./.github/actions/bootstrap
       - run: bun run ci
-      - run: bun run package p61 --dist
-      - run: bun run package rchorus --dist
-      - run: bun run package reverb --dist
-      - run: bun run package jx_alpha --dist
+      - name: Extract plug-in version from release tag
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          echo "PLUGIN_VERSION=${version%%[-+]*}" >> "$GITHUB_ENV"
+      - run: bun run package p61 --dist --plugin-version "$env:PLUGIN_VERSION"
+      - run: bun run package rchorus --dist --plugin-version "$env:PLUGIN_VERSION"
+      - run: bun run package reverb --dist --plugin-version "$env:PLUGIN_VERSION"
+      - run: bun run package jx_alpha --dist --plugin-version "$env:PLUGIN_VERSION"
       - name: Release
         uses: softprops/action-gh-release@a06a81a03ee405af7f2048a818ed3f03bbf83c7b # v2.5.0
         with:
