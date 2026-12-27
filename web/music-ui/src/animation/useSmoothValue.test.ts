@@ -1,4 +1,4 @@
-import { act, renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { useSmoothedValue } from "./useSmoothedValue";
 
@@ -9,19 +9,32 @@ describe("useSmoothedValue", () => {
   });
   describe("with fake requestAnimationFrame", () => {
     let originalRequestAnimationFrame: typeof global.requestAnimationFrame;
+    let callbacks: FrameRequestCallback[];
+    let time: number;
+
+    const advanceFrames = (count: number) => {
+      for (let frame = 0; frame < count; frame++) {
+        const pending = callbacks;
+        callbacks = [];
+        time += 16;
+        act(() => {
+          for (const callback of pending) {
+            callback(time);
+          }
+        });
+      }
+    };
+
     beforeEach(() => {
       originalRequestAnimationFrame = global.requestAnimationFrame;
-      let lastTime = 0;
-      global.requestAnimationFrame = (cb) =>
-        setTimeout(() => {
-          cb((lastTime += 16));
-        }, 0) as unknown as number;
+      callbacks = [];
+      time = 0;
+      global.requestAnimationFrame = (callback) => callbacks.push(callback);
     });
     afterEach(() => {
       global.requestAnimationFrame = originalRequestAnimationFrame;
     });
-    test("should not immediately animate to the new value", async () => {
-      // Mock out requestAnimationFrame
+    test("should not immediately animate to the new value", () => {
       const { result, rerender } = renderHook((v) => useSmoothedValue(v), {
         initialProps: 10,
       });
@@ -29,12 +42,11 @@ describe("useSmoothedValue", () => {
       act(() => {
         rerender(0);
       });
-      await waitFor(() => {
-        expect(result.current).toBe(0);
-      });
+      expect(result.current).toBe(10);
+      advanceFrames(30);
+      expect(result.current).toBe(0);
     });
-    test("faster times should finish faster", async () => {
-      // Mock out requestAnimationFrame
+    test("faster times should finish faster", () => {
       const { result: resultA, rerender: rerenderA } = renderHook(
         (v) => useSmoothedValue(v, { time: 0.1 }),
         {
@@ -53,10 +65,12 @@ describe("useSmoothedValue", () => {
         rerenderA(0);
         rerenderB(0);
       });
-      await waitFor(() => {
-        expect(resultA.current).toBe(0);
-      });
+      advanceFrames(10);
+      expect(resultA.current).toBe(0);
       expect(resultB.current).toBeGreaterThan(0);
+      expect(resultB.current).toBeLessThan(10);
+      advanceFrames(150);
+      expect(resultB.current).toBe(0);
     });
   });
 });
